@@ -56,6 +56,7 @@ function Index() {
   const [burst, setBurst] = useState(0);
   const [loading, setLoading] = useState(false);
   const [isMuted, setIsMuted] = useState(sound.isMuted());
+  const [model, setModel] = useState("");
 
   // Modals
   const [termSheetOpen, setTermSheetOpen] = useState(false);
@@ -88,6 +89,7 @@ function Index() {
   // Load saved pitches & hydrate from shareable URL permalinks
   useEffect(() => {
     if (typeof window !== "undefined") {
+      setModel(localStorage.getItem("russ_model") ?? "");
       const stored = localStorage.getItem("russ_saved_pitches");
       if (stored) {
         try {
@@ -196,7 +198,7 @@ function Index() {
     sound.playRocketLaunch();
 
     try {
-      const payload = await askAI({ data: { idea, persona: activePersonaId } });
+      const payload = await askAI({ data: { idea, persona: activePersonaId, model: model || undefined } });
       const computedVal = payload.valuation;
 
       setFullPayload(payload);
@@ -462,7 +464,7 @@ function Index() {
         )}
 
         {/* VIEW 5: PITCH BATTLE (PARTY MODE) */}
-        {activeTab === "pitch-battle" && <PitchBattle activePersonaId={activePersonaId} />}
+        {activeTab === "pitch-battle" && <PitchBattle activePersonaId={activePersonaId} model={model} />}
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
@@ -529,6 +531,11 @@ function Index() {
         onResetValuation={() => setValuation(0)}
         isMuted={isMuted}
         onToggleMute={handleToggleMute}
+        model={model}
+        onModelChange={(m) => {
+          setModel(m);
+          localStorage.setItem("russ_model", m);
+        }}
       />
 
       <Toaster position="bottom-center" />

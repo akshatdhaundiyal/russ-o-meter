@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { listFreeModels } from "@/lib/pitch.functions";
 import { Icon } from "./Icon";
 import { sound } from "@/lib/audio";
 import { toast } from "sonner";
@@ -10,6 +13,8 @@ interface SettingsModalProps {
   onResetValuation: () => void;
   isMuted: boolean;
   onToggleMute: () => void;
+  model: string;
+  onModelChange: (model: string) => void;
 }
 
 export function SettingsModal({
@@ -19,8 +24,12 @@ export function SettingsModal({
   onResetValuation,
   isMuted,
   onToggleMute,
+  model,
+  onModelChange,
 }: SettingsModalProps) {
   const [volume, setVolume] = useState(sound.getVolume());
+  const fetchModels = useServerFn(listFreeModels);
+  const models = useQuery({ queryKey: ["free-models"], queryFn: () => fetchModels(), enabled: open });
 
   if (!open) return null;
 
@@ -64,6 +73,39 @@ export function SettingsModal({
         </div>
 
         <div className="space-y-6">
+          {/* AI model */}
+          <div>
+            <span className="label-caps text-xs text-cyan">AI Model</span>
+            <div className="mt-3 rounded-2xl bg-surface-high/40 p-4">
+              <label htmlFor="model-select" className="text-xs font-bold text-foreground">
+                Free OpenRouter models
+              </label>
+              <select
+                id="model-select"
+                value={model}
+                onChange={(e) => {
+                  sound.playPop();
+                  onModelChange(e.target.value);
+                }}
+                className="veblen-input mt-2 w-full rounded-xl p-3 text-xs"
+              >
+                <option value="">Server default ({models.data?.defaultModel ?? "…"})</option>
+                {models.data?.models.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name} · {Math.round(m.context / 1000)}k
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-[11px] text-muted-foreground">
+                {models.isError
+                  ? "Couldn't load the free model list."
+                  : models.isLoading
+                    ? "Loading free models…"
+                    : "Free models can be slower, rate-limited and less funny. The choice is saved on this device."}
+              </p>
+            </div>
+          </div>
+
           {/* Audio FX Settings */}
           <div>
             <span className="label-caps text-xs text-cyan">Audio & Hype FX</span>

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { generateObject } from "ai";
+import { APICallError, generateObject } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
 import { BattleResult, FullPitchPayload, VCPersonaId } from "./types";
@@ -7,6 +7,7 @@ import { BattleResult, FullPitchPayload, VCPersonaId } from "./types";
 const Input = z.object({
   idea: z.string().trim().min(1).max(500),
   persona: z.enum(["russ", "gavin", "crypto", "yc"]),
+  model: z.string().optional(),
 });
 
 const text = (what: string) => z.string().describe(what);
@@ -55,19 +56,76 @@ const SYSTEM = (persona: VCPersonaId) =>
   `You write for Russ-O-Meter, a Silicon Valley parody app. Take a boring project idea and satirize it as a venture pitch. Voice: ${PERSONAS[persona]}
 Rules: stay specific to the user's idea (reuse its nouns), keep every field to one or two sentences, be deadpan and funny, never mention being an AI, and make each section distinct rather than repeating the same joke.`;
 
-function getModel() {
+const BASE_URL = process.env["OPENROUTER_BASE_URL"] || "https://openrouter.ai/api/v1";
+const DEFAULT_MODEL = process.env["OPENROUTER_MODEL"] || "openai/gpt-4o-mini";
+
+type FreeModel = { id: string; name: string; context: number };
+let freeModelCache: { at: number; list: FreeModel[] } | undefined;
+
+// Live list of zero-cost, text-only models that can return structured JSON.
+async function fetchFreeModels(): Promise<FreeModel[]> {
+  if (freeModelCache && Date.now() - freeModelCache.at < 60 * 60 * 1000) return freeModelCache.list;
+
+  const res = await fetch(`${BASE_URL}/models`);
+  if (!res.ok) throw new Error(`Could not load the model list (${res.status})`);
+  const { data } = (await res.json()) as {
+    data: {
+      id: string;
+      name: string;
+      context_length: number;
+      pricing: { prompt: string; completion: string };
+      architecture: { output_modalities: string[] };
+      supported_parameters: string[];
+    }[];
+  };
+
+  const list = data
+    .filter(
+      (m) =>
+        Number(m.pricing.prompt) === 0 &&
+        Number(m.pricing.completion) === 0 &&
+        m.architecture.output_modalities.join() === "text" &&
+        (m.supported_parameters.includes("structured_outputs") ||
+          m.supported_parameters.includes("response_format")),
+    )
+    .map((m) => ({ id: m.id, name: m.name, context: m.context_length }))
+    .sort((a, b) => b.context - a.context);
+
+  freeModelCache = { at: Date.now(), list };
+  return list;
+}
+
+export const listFreeModels = createServerFn({ method: "GET" }).handler(async () => ({
+  models: await fetchFreeModels(),
+  defaultModel: DEFAULT_MODEL,
+}));
+
+// Free models are often rate-limited upstream; say so instead of "Provider returned error".
+function explain(err: unknown): never {
+  if (APICallError.isInstance(err) && err.statusCode === 429) {
+    throw new Error("That model is rate-limited right now. Pick another in Settings, or try again shortly.");
+  }
+  throw err;
+}
+
+async function getModel(requested?: string) {
   const apiKey = process.env["OPENROUTER_API_KEY"] || process.env["OPENAI_API_KEY"];
   if (!apiKey) throw new Error("Wire declined: Missing OPENROUTER_API_KEY. Russ can't fund this without capital.");
 
+  // Only free models are selectable, so a visitor can't spend the key on a paid one.
+  if (requested && !(await fetchFreeModels()).some((m) => m.id === requested)) {
+    throw new Error("That model isn't on the free list.");
+  }
+
   const client = createOpenAI({
-    baseURL: process.env["OPENROUTER_BASE_URL"] || "https://openrouter.ai/api/v1",
+    baseURL: BASE_URL,
     apiKey,
     headers: {
       "HTTP-Referer": "https://russ-o-meter.akshatdhaundiyal.com",
       "X-Title": "Russ-O-Meter",
     },
   });
-  return client.chat(process.env["OPENROUTER_MODEL"] || "openai/gpt-4o-mini");
+  return client.chat(requested || DEFAULT_MODEL);
 }
 
 // Grill swings as a share of the valuation, so they matter at $5M and at $5T.
@@ -80,7 +138,7 @@ const MAX_VALUATION = 9_900_000_000_000;
 export const generatePitchAI = createServerFn({ method: "POST" })
   .validator((input: unknown) => Input.parse(input))
   .handler(async ({ data }): Promise<FullPitchPayload & { valuation: number; valuationReasoning: string }> => {
-    const model = getModel();
+    const model = await getModel(data.model);
 
     const { object: r } = await generateObject({
       model,
@@ -88,7 +146,7 @@ export const generatePitchAI = createServerFn({ method: "POST" })
       system: SYSTEM(data.persona),
       prompt: data.idea,
       maxRetries: 2,
-    });
+    }).catch(explain);
 
     const slides = [
       ["The Problem", r.deck.problem],
@@ -124,6 +182,7 @@ const BattleInput = z.object({
   p1Idea: z.string().trim().min(1).max(500),
   p2Idea: z.string().trim().min(1).max(500),
   persona: z.enum(["russ", "gavin", "crypto", "yc"]),
+  model: z.string().optional(),
 });
 
 const player = z.object({
@@ -143,14 +202,14 @@ export const generateBattleAI = createServerFn({ method: "POST" })
   .validator((input: unknown) => BattleInput.parse(input))
   .handler(async ({ data }): Promise<BattleResult> => {
     const { object: r } = await generateObject({
-      model: getModel(),
+      model: await getModel(data.model),
       schema: BattleSchema,
       system: `${SYSTEM(data.persona)}
 Two founders pitch head to head. Judge both, fund exactly one, and make the two ideas sound different from each other.`,
       prompt: `Player 1 idea: ${data.p1Idea}
 Player 2 idea: ${data.p2Idea}`,
       maxRetries: 2,
-    });
+    }).catch(explain);
 
     const clamp = (v: number) => Math.round(Math.min(MAX_VALUATION, Math.max(MIN_VALUATION, v)));
     const winner = r.winner === "player1" ? 1 : 2;

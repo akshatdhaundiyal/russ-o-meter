@@ -10,9 +10,10 @@ import { Confetti } from "./Confetti";
 
 interface PitchBattleProps {
   activePersonaId: VCPersonaId;
+  model: string;
 }
 
-export function PitchBattle({ activePersonaId }: PitchBattleProps) {
+export function PitchBattle({ activePersonaId, model }: PitchBattleProps) {
   const [step, setStep] = useState<"p1_input" | "pass_device" | "p2_input" | "battling" | "result">(
     "p1_input",
   );
@@ -56,7 +57,7 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
     setStep("battling");
 
     try {
-      setBattleResult(await judge({ data: { p1Idea, p2Idea, persona: activePersonaId } }));
+      setBattleResult(await judge({ data: { p1Idea, p2Idea, persona: activePersonaId, model: model || undefined } }));
       setStep("result");
       setBurst((b) => b + 1);
       sound.playCelebrationFanfare();
