@@ -11,6 +11,44 @@ export interface VCPersona {
   accentColor: string;
   badge: string;
   favoritePhrase: string;
+  counterLabel: string;
+  heroSub: string;
+}
+
+export interface PitchDeckSlide {
+  slide: number;
+  title: string;
+  headline: string;
+  bullet: string;
+}
+
+export interface VCGrillOption {
+  text: string;
+  valuationDelta: number;
+  feedback: string;
+}
+
+export interface VCGrill {
+  question: string;
+  options: VCGrillOption[];
+}
+
+export interface ExitFate {
+  headline: string;
+  subtext: string;
+  multiple: string;
+}
+
+export interface FullPitchPayload {
+  pitch: string;
+  tags: string[];
+  beforeAfter: {
+    reality: string;
+    illusion: string;
+  };
+  pitchDeck: PitchDeckSlide[];
+  vcGrill: VCGrill;
+  exitFate: ExitFate;
 }
 
 export interface SavedPitch {
@@ -21,6 +59,7 @@ export interface SavedPitch {
   valuation: number;
   persona: VCPersonaId;
   createdAt: number;
+  payload?: FullPitchPayload;
 }
 
 export interface BurnExpense {

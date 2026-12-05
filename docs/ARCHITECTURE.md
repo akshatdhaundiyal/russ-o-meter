@@ -7,12 +7,12 @@ The **Russ-O-Meter** is a high-performance, full-stack web application designed 
 ## 1. System Overview & Tech Stack
 
 - **Framework**: [TanStack Start](https://tanstack.com/start/latest) with [TanStack React Router](https://tanstack.com/router/latest)
-- **Runtime & Bundler**: Vite 8 + Nitro Server Engine
+- **Runtime & Deployment**: Cloudflare (Pages / Workers) via Nitro Server Engine + Vite 8
 - **Styling**: Tailwind CSS v4 + Custom Veblen-Tech Cyber Luxury Glassmorphism
-- **Audio Engine**: Native Web Audio API Synthesizer (zero external audio assets)
-- **AI Integration**: Vercel AI SDK with OpenAI API / Lovable AI Gateway + Procedural Satire Matrix Fallback
+- **Audio & Voice**: Native Web Audio API Synthesizer + Web Speech Synthesis API (zero external assets)
+- **AI Integration**: Vercel AI SDK with OpenRouter / OpenAI API + Consolidated Single-Call Venture Engine
 - **Exporting**: HTML5 Canvas Rendering Engine (PNG export & Web Share API)
-- **State & Storage**: React 19 hooks + synchronous `localStorage` persistence
+- **State & Storage**: React 19 hooks + URL SearchParams Permalinks + synchronous `localStorage` persistence
 
 ---
 
@@ -24,7 +24,7 @@ russ-o-meter/
 ├── docs/                       # Project documentation
 │   ├── ARCHITECTURE.md         # Technical architecture (this file)
 │   ├── FEATURES.md             # Feature guide & mechanics
-│   ├── AUDIO_ENGINE.md         # Web Audio synthesizer specs
+│   ├── AUDIO_ENGINE.md         # Web Audio & TTS speech specs
 │   └── CONTRIBUTING.md         # Adding personas & modifiers
 ├── src/
 │   ├── components/             # Reusable UI & Feature Views
@@ -34,7 +34,10 @@ russ-o-meter/
 │   │   ├── Icon.tsx            # Material Symbols Outlined icons
 │   │   ├── MobileBars.tsx      # Sticky Top Bar & 5-Tab Bottom Dock
 │   │   ├── PersonaCarousel.tsx # Horizontal story-style VC selector
-│   │   ├── PitchCard.tsx       # Generated pitch output card
+│   │   ├── PitchCard.tsx       # Generated pitch output card & action bar
+│   │   ├── PitchDeckModal.tsx  # 5-Slide micro pitch deck carousel modal
+│   │   ├── VCGrillModal.tsx    # Due diligence pressure test challenge modal
+│   │   ├── ExitSimulatorModal.tsx # Parody boardroom exit/IPO simulator modal
 │   │   ├── PitchBattle.tsx     # 2-Player pass-and-play party game
 │   │   ├── ValuationLab.tsx    # Multipliers & anti-revenue penalties
 │   │   ├── BurnRateSimulator.tsx # Runway & expense simulator
@@ -44,13 +47,13 @@ russ-o-meter/
 │   │   ├── SettingsModal.tsx   # Audio settings & data reset
 │   │   └── SideNav.tsx         # Desktop responsive sidebar
 │   ├── lib/
-│   │   ├── audio.ts            # Web Audio API procedural sound synthesizer
-│   │   ├── pitch.ts            # Procedural dictionary matrices & roasts
+│   │   ├── audio.ts            # Web Audio API synthesizer & Web Speech TTS
+│   │   ├── pitch.ts            # GitHub repo extractor, dictionaries & roasts
 │   │   ├── pitch.functions.ts  # TanStack Start server functions (AI)
 │   │   └── types.ts            # Shared TypeScript types & interfaces
 │   ├── routes/
 │   │   ├── __root.tsx          # Root shell, HTML head & metadata
-│   │   └── index.tsx           # Single-page multi-tab controller
+│   │   └── index.tsx           # Single-page multi-tab controller & permalink hydration
 │   ├── server.ts               # Nitro server configuration
 │   ├── start.ts                # TanStack Start entrypoint
 │   └── styles.css              # Custom styling, neon glows, glass panels
@@ -62,23 +65,30 @@ russ-o-meter/
 
 ## 3. Core Modules & Data Flow
 
-### A. Pitch Generation Pipeline
+### A. Pitch Generation & Ingestion Pipeline
 
 ```mermaid
 graph TD
-    A[User Input / Surprise Me 🎲] --> B{AI Key Available?}
-    B -- Yes --> C[generatePitchAI ServerFn]
-    B -- No / Error --> D[generatePitch Procedural Fallback]
-    C --> E[VC Persona Prompt Adaptation]
+    A[User Input / Pasted GitHub URL] --> B{Is GitHub Repo URL?}
+    B -- Yes --> C[extractGitHubRepo & Public API Fetch]
+    B -- No --> D[Raw Idea Text / Surprise Me 🎲]
+    C --> E[Hyper-Inflate Pitch]
     D --> E
-    E --> F[Display Pitch & Tags]
-    F --> G[Auto-Save to LP Vault / localStorage]
-    F --> H[Update Valuation Counter]
+    E --> F[generatePitchAI Server Function]
+    F -- API Success --> G[Consolidated FullPitchPayload]
+    F -- Error / Missing Key --> H[Buzzer Audio & Boardroom Error Toast]
+    G --> I[1. Pitch Card & Persona TTS Voice]
+    G --> J[2. Before vs. After Reality Diff]
+    G --> K[3. 5-Slide Micro Pitch Deck Modal]
+    G --> L[4. The VC Grill Diligence Mini-Game]
+    G --> M[5. Parody Exit / IPO Simulator]
+    G --> N[Auto-Save Vault & URL Permalink Sync]
 ```
 
 ### B. Sound Synthesis Architecture
 
 All sound effects are synthesized client-side in real-time via `src/lib/audio.ts`:
+
 - **Cha-Ching**: 4 parallel triangle wave oscillators modulated with exponential decay gains.
 - **Rocket Launch**: Sawtooth oscillator frequency ramp (110Hz to 880Hz) filtered through a resonant lowpass filter + sub-bass sine drop.
 - **Fanfare**: Arpeggiated C-major chord progression (C5 -> E5 -> G5 -> C6).

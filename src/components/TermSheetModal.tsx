@@ -34,7 +34,7 @@ KEY CLAUSES:
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="glass-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-gold p-6 shadow-[0_0_80px_rgba(255,225,109,0.3)] md:p-8">
+      <div className="glass-panel relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-gold p-6 md:p-8">
         {/* Close Button */}
         <button
           onClick={() => {
@@ -52,44 +52,50 @@ KEY CLAUSES:
           <h3 className="font-display text-xl font-extrabold uppercase text-gold md:text-2xl mt-1">
             Series Unicorn Term Sheet
           </h3>
-          <p className="text-xs text-muted-foreground">
-            Form NVCA-TRES-COMAS-Rev-2026
-          </p>
+          <p className="text-xs text-muted-foreground">Form NVCA-TRES-COMAS-Rev-2026</p>
         </div>
 
         {/* Legal Document Content */}
         <div className="my-6 space-y-4 rounded-xl bg-black/50 p-4 font-mono text-xs leading-relaxed text-foreground/90 md:p-6">
           <div className="border-b border-white/10 pb-3">
-            <span className="text-cyan">ISSUER:</span> Stealth Unicorn Labs Inc. ("Company")<br />
-            <span className="text-cyan">PRE-MONEY VALUATION:</span> ${valuation.toLocaleString()}<br />
+            <span className="text-cyan">ISSUER:</span> Stealth Unicorn Labs Inc. ("Company")
+            <br />
+            <span className="text-cyan">PRE-MONEY VALUATION:</span> ${valuation.toLocaleString()}
+            <br />
             <span className="text-cyan">LEAD INVESTOR:</span> Russ Hanneman / Tres Comas Syndicate
           </div>
 
           <div>
             <h4 className="font-bold text-gold">SECTION 1. DOOR DYNAMICS & EXECUTIVE PROTOCOL</h4>
             <p className="mt-1 text-muted-foreground">
-              Founder agrees that company prestige directly correlates with vehicle ingress mechanics. All founder-driven motor vehicles must feature scissor, butterfly, or gull-wing doors. Sideways opening doors are deemed an immediate Event of Default.
+              Founder agrees that company prestige directly correlates with vehicle ingress
+              mechanics. All founder-driven motor vehicles must feature scissor, butterfly, or
+              gull-wing doors. Sideways opening doors are deemed an immediate Event of Default.
             </p>
           </div>
 
           <div>
             <h4 className="font-bold text-gold">SECTION 2. LIQUIDATION PREFERENCE & SPIRITS</h4>
             <p className="mt-1 text-muted-foreground">
-              Investors shall receive a 10x non-participating senior liquidation preference. In the event of dissolution, remaining server racks and artisanal tequila shall be disbursed directly to Preferred Shareholders.
+              Investors shall receive a 10x non-participating senior liquidation preference. In the
+              event of dissolution, remaining server racks and artisanal tequila shall be disbursed
+              directly to Preferred Shareholders.
             </p>
           </div>
 
           <div>
             <h4 className="font-bold text-gold">SECTION 3. AUTONOMOUS AGENT INDEMNITY</h4>
             <p className="mt-1 text-muted-foreground">
-              If the deployed LLM agents achieve sentience and launch their own hedge fund, the Company shall maintain a 2% perpetual carry on all robotic transactions.
+              If the deployed LLM agents achieve sentience and launch their own hedge fund, the
+              Company shall maintain a 2% perpetual carry on all robotic transactions.
             </p>
           </div>
 
           <div>
             <h4 className="font-bold text-gold">SECTION 4. REVENUE COVENANT (NEGATIVE PLEDGE)</h4>
             <p className="mt-1 text-muted-foreground">
-              Founder pledges NOT to generate real, measurable profit during the first 48 months, as cashflow will introduce arithmetic valuation constraints to the narrative.
+              Founder pledges NOT to generate real, measurable profit during the first 48 months, as
+              cashflow will introduce arithmetic valuation constraints to the narrative.
             </p>
           </div>
         </div>

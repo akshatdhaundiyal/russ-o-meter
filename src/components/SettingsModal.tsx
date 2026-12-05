@@ -45,7 +45,7 @@ export function SettingsModal({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="glass-panel relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/20 p-6 shadow-[0_0_80px_rgba(0,0,0,0.8)] md:p-8">
+      <div className="glass-panel relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/20 p-6 md:p-8">
         <button
           onClick={() => {
             sound.playPop();
@@ -71,7 +71,9 @@ export function SettingsModal({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className="text-xs font-bold text-foreground">Sound Synthesizer</h4>
-                  <p className="text-[11px] text-muted-foreground">Cha-chings, rocket whooshes, and fanfare</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Cha-chings, rocket whooshes, and fanfare
+                  </p>
                 </div>
                 <button
                   onClick={() => {
@@ -130,9 +132,12 @@ export function SettingsModal({
           {/* About / Lore */}
           <div className="rounded-2xl border border-white/10 bg-black/40 p-4 text-center">
             <p className="text-[11px] text-muted-foreground">
-              "This app does not delete files from your server, but it will raise your valuation by $1B."
+              "This app does not delete files from your server, but it will raise your valuation by
+              $1B."
             </p>
-            <p className="mt-1 label-caps text-[9px] text-gold">Inspired by Russ Hanneman & Silicon Valley</p>
+            <p className="mt-1 label-caps text-[9px] text-gold">
+              Inspired by Russ Hanneman & Silicon Valley
+            </p>
           </div>
         </div>
       </div>

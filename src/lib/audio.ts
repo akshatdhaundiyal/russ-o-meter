@@ -20,7 +20,9 @@ class SoundEngine {
 
   private init() {
     if (!this.ctx && typeof window !== "undefined") {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -227,6 +229,56 @@ class SoundEngine {
 
     osc.start(now);
     osc.stop(now + 0.09);
+  }
+
+  // Voice synthesis readout using browser window.speechSynthesis
+  public speakPitch(text: string, personaId: string = "russ", onEnd?: () => void) {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      onEnd?.();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    if (this.muted) {
+      onEnd?.();
+      return;
+    }
+
+    const clean = text.replace(/["#]/g, "").trim();
+    const utterance = new SpeechSynthesisUtterance(clean);
+    utterance.volume = this.volume;
+
+    if (personaId === "gavin") {
+      utterance.rate = 0.88;
+      utterance.pitch = 0.85;
+    } else if (personaId === "crypto") {
+      utterance.rate = 1.15;
+      utterance.pitch = 1.05;
+    } else if (personaId === "yc") {
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+    } else {
+      // Russ Hanneman - fast and high energy
+      utterance.rate = 1.25;
+      utterance.pitch = 1.15;
+    }
+
+    utterance.onend = () => onEnd?.();
+    utterance.onerror = () => onEnd?.();
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  public stopSpeaking() {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  public isSpeaking(): boolean {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      return window.speechSynthesis.speaking;
+    }
+    return false;
   }
 }
 

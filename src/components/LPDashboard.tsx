@@ -41,14 +41,15 @@ export function LPDashboard({
       {/* Portfolio Stats & Cap Table Grid */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Total Assets Under Management */}
-        <div className="glass-panel relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 shadow-[0_0_30px_rgba(255,225,109,0.1)] md:p-8">
+        <div className="glass-panel relative flex flex-col justify-between overflow-hidden rounded-3xl p-6 md:p-8">
           <div>
             <span className="label-caps text-xs text-gold">Total Fund Valuation (AUM)</span>
             <div className="mt-2 font-display text-3xl font-extrabold text-gradient-gold md:text-5xl">
               ${totalValuation.toLocaleString()}
             </div>
             <p className="mt-2 text-xs text-muted-foreground">
-              Across {pitches.length} hyper-inflated portfolio venture{pitches.length === 1 ? "" : "s"}.
+              Across {pitches.length} hyper-inflated portfolio venture
+              {pitches.length === 1 ? "" : "s"}.
             </p>
           </div>
 
@@ -125,9 +126,12 @@ export function LPDashboard({
         {pitches.length === 0 ? (
           <div className="glass-panel flex flex-col items-center justify-center rounded-2xl p-10 text-center">
             <Icon name="rocket_launch" className="mb-3 text-3xl text-muted-foreground/50" />
-            <p className="text-sm font-semibold text-foreground">No pitches in your portfolio yet</p>
+            <p className="text-sm font-semibold text-foreground">
+              No pitches in your portfolio yet
+            </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Go to the Hype Engine, inflate your boring idea, and it will be saved here automatically.
+              Go to the Hype Engine, inflate your boring idea, and it will be saved here
+              automatically.
             </p>
           </div>
         ) : (
@@ -162,7 +166,10 @@ export function LPDashboard({
                   <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3">
                     <div className="flex flex-wrap gap-1.5">
                       {item.tags.map((t) => (
-                        <span key={t} className="label-caps rounded-md bg-surface-high px-2 py-0.5 text-[9px] text-cyan">
+                        <span
+                          key={t}
+                          className="label-caps rounded-md bg-surface-high px-2 py-0.5 text-[9px] text-cyan"
+                        >
                           {t}
                         </span>
                       ))}

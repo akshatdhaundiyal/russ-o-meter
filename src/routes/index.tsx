@@ -10,6 +10,7 @@ import { BottomNav, MobileTopBar } from "@/components/MobileBars";
 import { PitchCard } from "@/components/PitchCard";
 import { SideNav } from "@/components/SideNav";
 import { ValuationCounter } from "@/components/ValuationCounter";
+import { Ticker } from "@/components/Ticker";
 import { PersonaCarousel } from "@/components/PersonaCarousel";
 import { ValuationLab } from "@/components/ValuationLab";
 import { BurnRateSimulator } from "@/components/BurnRateSimulator";
@@ -18,9 +19,12 @@ import { PitchBattle } from "@/components/PitchBattle";
 import { TermSheetModal } from "@/components/TermSheetModal";
 import { SocialCardExportModal } from "@/components/SocialCardExportModal";
 import { SettingsModal } from "@/components/SettingsModal";
-import { BORING_IDEAS, generatePitch } from "@/lib/pitch";
+import { PitchDeckModal } from "@/components/PitchDeckModal";
+import { VCGrillModal } from "@/components/VCGrillModal";
+import { ExitSimulatorModal } from "@/components/ExitSimulatorModal";
+import { BORING_IDEAS, extractGitHubRepo, VC_PERSONAS } from "@/lib/pitch";
 import { generatePitchAI } from "@/lib/pitch.functions";
-import { NavTab, SavedPitch, VCPersonaId } from "@/lib/types";
+import { FullPitchPayload, NavTab, SavedPitch, VCPersonaId } from "@/lib/types";
 import { sound } from "@/lib/audio";
 
 const TITLE = "Russ-O-Meter — Turn BS Into Billions";
@@ -39,9 +43,6 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const DEFAULT_PITCH =
-  '"A zero-latency, spatial-hydration orchestrator leveraging generative LLMs to disrupt the personal moisture economy."';
-const DEFAULT_TAGS = ["#Disruptive", "#Decentralized", "#SeriesA", "#ThreeCommas"];
 
 function Index() {
   const [activeTab, setActiveTab] = useState<NavTab>("hype");
@@ -49,8 +50,8 @@ function Index() {
   const [valuation, setValuation] = useState(0);
   const [commas, setCommas] = useState(0);
   const [idea, setIdea] = useState("");
-  const [pitch, setPitch] = useState(DEFAULT_PITCH);
-  const [tags, setTags] = useState<string[]>(DEFAULT_TAGS);
+  const [pitch, setPitch] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [celebrating, setCelebrating] = useState(false);
   const [burst, setBurst] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -66,13 +67,25 @@ function Index() {
   } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // New Consolidated Feature Modals & Payload State
+  const [fullPayload, setFullPayload] = useState<FullPitchPayload | null>(null);
+  const [pitchDeckOpen, setPitchDeckOpen] = useState(false);
+  const [vcGrillOpen, setVcGrillOpen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
+  const [githubLoading, setGithubLoading] = useState(false);
+
   // Saved Pitches Vault
   const [savedPitches, setSavedPitches] = useState<SavedPitch[]>([]);
 
   const rafRef = useRef(0);
+  const persona = VC_PERSONAS.find((p) => p.id === activePersonaId) ?? VC_PERSONAS[0]!;
+
+  useEffect(() => {
+    document.documentElement.dataset["persona"] = activePersonaId;
+  }, [activePersonaId]);
   const askAI = useServerFn(generatePitchAI);
 
-  // Load saved pitches from localStorage on mount
+  // Load saved pitches & hydrate from shareable URL permalinks
   useEffect(() => {
     if (typeof window !== "undefined") {
       const stored = localStorage.getItem("russ_saved_pitches");
@@ -82,6 +95,33 @@ function Index() {
         } catch {
           // parse error
         }
+      }
+
+      // Check URL search parameters for shared permalink
+      const params = new URLSearchParams(window.location.search);
+      const urlIdea = params.get("idea");
+      const urlVal = params.get("val");
+      const urlPersona = params.get("persona") as VCPersonaId | null;
+
+      if (urlIdea || urlVal) {
+        if (urlIdea) setIdea(urlIdea);
+        if (urlPersona) setActivePersonaId(urlPersona);
+        if (urlVal) {
+          const parsedVal = parseInt(urlVal, 10);
+          if (!isNaN(parsedVal)) setValuation(parsedVal);
+        }
+        try {
+          const storedList = stored ? (JSON.parse(stored) as SavedPitch[]) : [];
+          const matched = storedList.find((p) => p.originalIdea === urlIdea);
+          if (matched?.payload) {
+            setFullPayload(matched.payload);
+            setPitch(matched.payload.pitch);
+            setTags(matched.payload.tags);
+          }
+        } catch {
+          // ignore parse error
+        }
+        toast.info("Restored shared pitch from permalink! 🚀");
       }
     }
   }, []);
@@ -94,8 +134,11 @@ function Index() {
     }
   };
 
-  // Intro count-up to $1,000,000,000 on first load
+  // Intro count-up to $1,000,000,000 on first load (only if no URL valuation)
   useEffect(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("val")) {
+      return;
+    }
     const start = performance.now();
     const duration = 2200;
     const tick = (now: number) => {
@@ -114,49 +157,85 @@ function Index() {
 
   const surpriseMe = () => {
     sound.playPop();
-    const random = BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
+    const random =
+      BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
     setIdea(random);
     toast.info("Idea loaded! Hit 'Hyper-Inflate Pitch' to raise capital.");
   };
 
+  const handleIdeaChange = async (val: string) => {
+    setIdea(val);
+    const gh = extractGitHubRepo(val);
+    if (gh && !githubLoading) {
+      setGithubLoading(true);
+      try {
+        const res = await fetch(`https://api.github.com/repos/${gh.owner}/${gh.repo}`);
+        if (res.ok) {
+          const repoData = (await res.json()) as { name?: string; description?: string };
+          const title = repoData.name || gh.repo;
+          const desc = repoData.description || "An open source repository";
+          setIdea(`${title}: ${desc}`);
+          sound.playPop();
+          toast.success(`Imported from GitHub: ${title}!`);
+        }
+      } catch {
+        // silent fallback to raw input
+      } finally {
+        setGithubLoading(false);
+      }
+    }
+  };
+
   const inflate = async () => {
     if (loading) return;
+    if (!idea.trim()) {
+      toast.error("Type a boring idea first. Russ can't inflate nothing.");
+      return;
+    }
     setLoading(true);
     sound.playRocketLaunch();
 
-    let newPitch = "";
-    let newTags = tags;
-    let computedVal = valuation === 0 ? 5_000_000 : Math.floor(valuation * 1.7);
-
     try {
-      const result = await askAI({ data: { idea, persona: activePersonaId } });
-      newPitch = result.pitch;
-      if (result.tags.length) newTags = result.tags;
-      setPitch(newPitch);
-      setTags(newTags);
-    } catch {
-      const fallback = generatePitch(idea, activePersonaId);
-      newPitch = fallback.pitch;
-      newTags = fallback.tags;
-      computedVal = fallback.valuation;
-      setPitch(newPitch);
-      setTags(newTags);
-      toast.info("AI model unavailable locally — using procedural VC hype matrix.");
-    } finally {
-      setLoading(false);
+      const payload = await askAI({ data: { idea, persona: activePersonaId } });
+      const computedVal = payload.valuation;
+
+      setFullPayload(payload);
+      setPitch(payload.pitch);
+      setTags(payload.tags);
       setValuation(computedVal);
+      sound.playChaChing();
+
+      // Sync to URL query parameters for 1-click shareable permalink
+      if (typeof window !== "undefined") {
+        const url = new URL(window.location.href);
+        url.searchParams.set("idea", idea);
+        url.searchParams.set("val", String(computedVal));
+        url.searchParams.set("persona", activePersonaId);
+        window.history.replaceState({}, "", url.toString());
+      }
 
       // Save to portfolio vault
       const newSavedItem: SavedPitch = {
         id: "pitch_" + Date.now(),
-        originalIdea: idea || "An app that reminds you to drink water",
-        pitch: newPitch,
-        tags: newTags,
+        originalIdea: idea,
+        pitch: payload.pitch,
+        tags: payload.tags,
         valuation: computedVal,
         persona: activePersonaId,
         createdAt: Date.now(),
+        payload,
       };
       persistPitches([newSavedItem, ...savedPitches.slice(0, 49)]);
+      toast.success(payload.valuationReasoning);
+    } catch (err) {
+      sound.playBuzzer();
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Boardroom disaster! Our syndicate ghosted the wire transfer.";
+      toast.error(`Russ-O-Meter Error: ${message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -188,7 +267,7 @@ function Index() {
     window.open(
       `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
       "_blank",
-      "noopener,noreferrer"
+      "noopener,noreferrer",
     );
     closeCelebration();
   };
@@ -213,7 +292,7 @@ function Index() {
         pitch,
         valuation,
         tags,
-      }
+      },
     );
     setSocialCardOpen(true);
   };
@@ -240,31 +319,21 @@ function Index() {
       />
 
       {/* Main Content Area */}
-      <main className="relative flex min-h-screen w-full flex-1 flex-col px-4 pb-32 pt-4 md:ml-64 md:w-[calc(100%-256px)] md:px-12 md:pb-12 md:pt-8">
+      <main className="relative flex min-h-screen w-full flex-1 flex-col px-4 pb-32 pt-6 md:ml-64 md:w-[calc(100%-256px)] md:px-12 md:pb-12 md:pt-14">
         {/* VIEW 1: HYPE ENGINE (Default) */}
         {activeTab === "hype" && (
           <div className="mx-auto w-full max-w-4xl space-y-8">
+            <Ticker personaId={activePersonaId} />
+
             <header className="flex flex-col items-center justify-center text-center">
-              <h1 className="text-gradient-gold font-display text-3xl font-extrabold uppercase tracking-tight drop-shadow-[0_0_15px_rgba(255,225,109,0.35)] md:text-6xl">
+              <span className="label-caps text-[11px] text-cyan">{persona.role} presents</span>
+              <h1 className="text-gradient-gold font-display mt-1 text-4xl font-extrabold uppercase leading-none tracking-tight md:text-7xl">
                 Russ-O-Meter
               </h1>
-              <p className="mx-auto mt-2 max-w-xl text-xs text-muted-foreground md:text-sm">
-                Turn your boring side-project into a Three-Comma VC valuation.
+              <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground md:text-base">
+                {persona.heroSub}
               </p>
             </header>
-
-            {/* Persona Carousel */}
-            <section>
-              <PersonaCarousel
-                selectedId={activePersonaId}
-                onSelect={(id) => setActivePersonaId(id)}
-              />
-            </section>
-
-            {/* Centerpiece Valuation Counter */}
-            <section className="flex justify-center">
-              <ValuationCounter value={valuation} />
-            </section>
 
             {/* Input Section */}
             <section className="w-full">
@@ -290,22 +359,26 @@ function Index() {
                   id="idea-input"
                   rows={3}
                   value={idea}
-                  onChange={(e) => setIdea(e.target.value)}
-                  placeholder="e.g., An app that reminds me to drink water every hour"
+                  onChange={(e) => handleIdeaChange(e.target.value)}
+                  placeholder="e.g., An app that reminds me to drink water or paste https://github.com/owner/repo"
                   className="veblen-input w-full resize-none rounded-2xl p-4 text-sm placeholder:text-muted-foreground/50 md:p-5 md:text-base"
                 />
                 <div className="pointer-events-none absolute bottom-4 right-4 text-outline-variant">
-                  <Icon name="edit_note" />
+                  {githubLoading ? (
+                    <Icon name="progress_activity" className="animate-spin text-cyan" />
+                  ) : (
+                    <Icon name="edit_note" />
+                  )}
                 </div>
               </div>
             </section>
 
-            {/* Action Buttons Grid */}
-            <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            {/* Actions: one primary, one toy */}
+            <section className="flex flex-col gap-3">
               <button
                 onClick={inflate}
                 disabled={loading}
-                className="glow-blue label-caps group relative flex items-center justify-center overflow-hidden rounded-xl bg-cyan py-4 text-xs font-bold text-on-cyan transition-all duration-300 active:scale-95 disabled:opacity-70 md:py-5 md:text-sm"
+                className="glow-blue label-caps group relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-cyan py-5 text-sm font-bold text-on-cyan transition-all duration-300 active:scale-95 disabled:opacity-70 md:py-6 md:text-base"
               >
                 <span className="relative z-10 flex items-center tracking-wider">
                   {loading ? "Inflating Valuation…" : "Hyper-Inflate Pitch"}
@@ -314,27 +387,53 @@ function Index() {
                     className={`ml-2 text-base ${loading ? "animate-spin" : ""}`}
                   />
                 </span>
-                <div className="absolute inset-0 -translate-x-full -skew-x-12 bg-white/20 transition-transform duration-700 ease-in-out group-hover:translate-x-full" />
               </button>
 
               <button
                 onClick={addComma}
-                className="glow-gold label-caps flex items-center justify-center rounded-xl border border-gold bg-gold/15 py-4 text-xs font-bold text-gold transition-all duration-300 hover:bg-gold/25 active:scale-95 md:py-5 md:text-sm"
+                className="label-caps flex items-center gap-1.5 self-end text-[11px] font-bold text-gold hover:underline"
               >
-                <span className="flex items-center tracking-wider">
-                  Add a Comma ($100M)
-                  <Icon name="monetization_on" className="ml-2 text-base" />
-                </span>
+                <Icon name="monetization_on" className="text-sm" />
+                Add a comma ($100M)
               </button>
+            </section>
+
+            {/* Centerpiece Valuation Counter */}
+            <section className="flex justify-center">
+              <ValuationCounter value={valuation} personaId={activePersonaId} />
+            </section>
+
+            {/* Persona Carousel */}
+            <section>
+              <PersonaCarousel
+                selectedId={activePersonaId}
+                onSelect={(id) => setActivePersonaId(id)}
+              />
             </section>
 
             {/* Generated Output Card */}
             <section>
-              <PitchCard
-                pitch={pitch}
-                tags={tags}
-                onOpenSocialCard={() => handleOpenSocialCard()}
-              />
+              {pitch ? (
+                <PitchCard
+                  pitch={pitch}
+                  tags={tags}
+                  personaId={activePersonaId}
+                  beforeAfter={fullPayload?.beforeAfter}
+                  onOpenSocialCard={() => handleOpenSocialCard()}
+                  onOpenDeck={fullPayload?.pitchDeck ? () => setPitchDeckOpen(true) : undefined}
+                  onOpenGrill={fullPayload?.vcGrill ? () => setVcGrillOpen(true) : undefined}
+                  onOpenExit={fullPayload?.exitFate ? () => setExitOpen(true) : undefined}
+                />
+              ) : (
+                <div className="rounded-2xl border-2 border-dashed border-outline-variant p-8 text-center">
+                  <p className="label-caps text-xs text-muted-foreground">
+                    Your pitch appears here
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">
+                    Type an idea above and hit Hyper-Inflate. {persona.name} is waiting.
+                  </p>
+                </div>
+              )}
             </section>
           </div>
         )}
@@ -385,6 +484,41 @@ function Index() {
           pitch={selectedPitchForCard.pitch}
           valuation={selectedPitchForCard.valuation}
           tags={selectedPitchForCard.tags}
+        />
+      )}
+
+      {fullPayload?.pitchDeck && (
+        <PitchDeckModal
+          open={pitchDeckOpen}
+          onClose={() => setPitchDeckOpen(false)}
+          slides={fullPayload.pitchDeck}
+          valuation={valuation}
+        />
+      )}
+
+      {fullPayload?.vcGrill && (
+        <VCGrillModal
+          open={vcGrillOpen}
+          onClose={() => setVcGrillOpen(false)}
+          personaId={activePersonaId}
+          grill={fullPayload.vcGrill}
+          onApplyValuationDelta={(delta) => {
+            setValuation((v) => Math.max(0, v + delta));
+            toast.info(
+              delta >= 0
+                ? `Valuation boosted by +$${delta.toLocaleString()}!`
+                : `Dilution penalty applied: -$${Math.abs(delta).toLocaleString()}`
+            );
+          }}
+        />
+      )}
+
+      {fullPayload?.exitFate && (
+        <ExitSimulatorModal
+          open={exitOpen}
+          onClose={() => setExitOpen(false)}
+          exitFate={fullPayload.exitFate}
+          valuation={valuation}
         />
       )}
 

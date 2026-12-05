@@ -14,21 +14,21 @@ export function CelebrationOverlay({
 }) {
   return (
     <div
-      className={`fixed inset-0 z-[100] flex items-center justify-center bg-abyss/90 backdrop-blur-xl transition-opacity duration-500 ${
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-abyss/90  transition-opacity duration-500 ${
         open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
-      <div className="glass-panel relative mx-4 flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl border-2 border-gold p-8 text-center shadow-[0_0_100px_rgba(255,225,109,0.5)] md:p-12">
+      <div className="glass-panel relative mx-4 flex w-full max-w-2xl flex-col items-center overflow-hidden rounded-3xl border-2 border-gold p-8 text-center md:p-12">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,225,109,0.2),transparent_70%)]" />
         <div className="group relative mb-8">
           <div className="absolute -inset-4 rounded-full bg-gold/20 blur-2xl transition-all duration-700 group-hover:bg-gold/40" />
           <img
             alt="Three Commas Club"
             src={TROPHY}
-            className="relative z-10 h-36 w-64 rounded-xl border border-gold object-cover shadow-[0_0_30px_rgba(255,225,109,0.4)]"
+            className="relative z-10 h-36 w-64 rounded-xl border border-gold object-cover"
           />
         </div>
-        <h2 className="font-display mb-4 bg-gradient-to-r from-gold via-white to-gold bg-clip-text text-2xl font-extrabold uppercase tracking-tight text-transparent md:text-4xl">
+        <h2 className="font-display mb-4 text-2xl font-extrabold uppercase tracking-tight text-gold md:text-4xl">
           Welcome to the Three Commas Club! 🥃
         </h2>
         <p className="mb-8 max-w-md text-muted-foreground">

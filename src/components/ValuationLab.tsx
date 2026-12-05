@@ -87,7 +87,7 @@ export function ValuationLab({ onApplyValuation }: { onApplyValuation: (val: num
   const toggleItem = (id: string) => {
     sound.playPop();
     setActiveItems((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -123,12 +123,13 @@ export function ValuationLab({ onApplyValuation }: { onApplyValuation: (val: num
           Valuation Multiplier Lab
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-xs text-muted-foreground md:text-sm">
-          Stack frontier buzzwords and discover why having real revenue will destroy your seed-stage valuation.
+          Stack frontier buzzwords and discover why having real revenue will destroy your seed-stage
+          valuation.
         </p>
       </div>
 
       {/* Live Computed Value Display Card */}
-      <div className="glass-panel relative overflow-hidden rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(0,220,230,0.15)] md:p-8">
+      <div className="glass-panel relative overflow-hidden rounded-3xl p-6 text-center md:p-8">
         <div className="label-caps mb-2 flex items-center justify-center gap-2 text-cyan">
           <Icon name="science" className="text-sm" />
           <span>Synthetic Valuation Engine</span>
@@ -211,8 +212,8 @@ export function ValuationLab({ onApplyValuation }: { onApplyValuation: (val: num
                 className={`relative flex items-start gap-3.5 rounded-2xl p-4 text-left transition-all duration-200 ${
                   active
                     ? isPenalty
-                      ? "border-2 border-destructive bg-destructive/10 shadow-[0_0_20px_rgba(255,100,100,0.2)]"
-                      : "border-2 border-cyan bg-cyan/10 shadow-[0_0_20px_rgba(0,220,230,0.2)]"
+                      ? "border-2 border-destructive bg-destructive/10"
+                      : "border-2 border-cyan bg-cyan/10"
                     : "border border-white/10 bg-surface-high/40 opacity-70 hover:border-white/20 hover:opacity-100"
                 }`}
               >

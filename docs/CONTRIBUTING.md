@@ -7,11 +7,13 @@ Want to add new VC personas, satirical buzzwords, or sound effects to the **Russ
 ## 1. Adding a New VC Persona
 
 1. Open `src/lib/types.ts` and add your persona ID to `VCPersonaId`:
+
    ```ts
    export type VCPersonaId = "russ" | "gavin" | "crypto" | "yc" | "new_persona";
    ```
 
 2. Open `src/lib/pitch.ts` and add persona metadata to `VC_PERSONAS`:
+
    ```ts
    {
      id: "new_persona",
@@ -32,6 +34,7 @@ Want to add new VC personas, satirical buzzwords, or sound effects to the **Russ
 ## 2. Adding a New Buzzword or Penalty
 
 Open `src/components/ValuationLab.tsx` and add an entry to `BUZZWORDS`:
+
 ```ts
 {
   id: "my_buzzword",
@@ -48,6 +51,7 @@ Open `src/components/ValuationLab.tsx` and add an entry to `BUZZWORDS`:
 ## 3. Adding a New Burn Rate Expense
 
 Open `src/components/BurnRateSimulator.tsx` and add an entry to `DEFAULT_EXPENSES`:
+
 ```ts
 {
   id: "private_jet",

@@ -1,67 +1,169 @@
 import { createServerFn } from "@tanstack/react-start";
-import { streamText } from "ai";
+import { generateObject } from "ai";
 import { createOpenAI } from "@ai-sdk/openai";
 import { z } from "zod";
+import { BattleResult, FullPitchPayload, VCPersonaId } from "./types";
 
 const Input = z.object({
-  idea: z.string().max(500),
-  persona: z.enum(["russ", "gavin", "crypto", "yc"]).optional(),
+  idea: z.string().trim().min(1).max(500),
+  persona: z.enum(["russ", "gavin", "crypto", "yc"]),
 });
 
-function getSystemPrompt(persona: string = "russ") {
-  const base = `You are a parody Silicon Valley VC pitch generator for a comedy app called the Russ-O-Meter.
-Take the user's boring app idea and rewrite it into one absurdly overhyped, buzzword-dense VC pitch sentence.
-Respond ONLY with minified JSON: {"pitch":"<the pitch wrapped in quotes>","tags":["#Tag1","#Tag2","#Tag3","#Tag4"]}`;
+const text = (what: string) => z.string().describe(what);
 
-  if (persona === "gavin") {
-    return `${base}\nTone: You are Gavin Belson from Hooli. Focus on holistic compression, philosophical alignment, socio-economic paradigm shifts, and animal analogies. Sophisticated, pompous, corporate-visionary. Max 45 words.`;
-  }
-  if (persona === "crypto") {
-    return `${base}\nTone: You are a crypto/Web3 degen VC. Focus on DePIN, zero-knowledge rollups, tokenized autonomous GPU nodes, staking yield, and WAGMI energy. Max 45 words.`;
-  }
-  if (persona === "yc") {
-    return `${base}\nTone: You are a Y Combinator partner. Focus on product-led growth, AI-native vertical workflow copilots, talking to users, 20% WoW compounding, and default alive. Max 45 words.`;
-  }
-  return `${base}\nTone: You are Russ Hanneman (Silicon Valley). Obsessed with Three Commas, billion-dollar valuations, ROI, car doors that open vertically, and unhinged confidence. Max 45 words.`;
+const PitchSchema = z.object({
+  pitch: text("One overhyped pitch sentence, in the persona's voice, wrapped in quotes."),
+  tags: z.array(z.string()).describe("Exactly 4 hashtags starting with #, in the persona's vocabulary."),
+  valuation: z
+    .number()
+    .describe(
+      "Post-money valuation in whole US dollars the persona would absurdly assign. Scale with how ambitious the hype can make the idea sound, not with real merit. Be extravagant: typically hundreds of millions to hundreds of billions, with the occasional trillion for the most hype-able ideas. Never below $100 million.",
+    ),
+  valuationReasoning: text("One short, funny sentence justifying that valuation."),
+  beforeAfter: z.object({
+    reality: text("One deadpan sentence on what the project actually is."),
+    illusion: text("One absurdly elevated sentence on what the VC pretends it is."),
+  }),
+  deck: z.object({
+    problem: z.object({ headline: text("Punchy headline"), bullet: text("Parody problem statement specific to this idea") }),
+    paradigm: z.object({ headline: text("Punchy headline"), bullet: text("How the idea is reframed as an AI/platform play") }),
+    tam: z.object({ headline: text("A ridiculous market size"), bullet: text("How it captures every human, pet and satellite") }),
+    economics: z.object({ headline: text("Punchy headline"), bullet: text("Unit economics that lose money but are called a flywheel") }),
+    ask: z.object({ headline: text("The raise, instrument and cap, matching the valuation"), bullet: text("What the money is absurdly spent on") }),
+  }),
+  grill: z.object({
+    question: text("One sudden aggressive curveball question about THIS idea, no surrounding quotes."),
+    buzzword: z.object({ text: text("A confident buzzword defense"), feedback: text("Enthusiastic VC approval") }),
+    gambit: z.object({ text: text("An unhinged high-risk gambit"), feedback: text("Wild VC excitement") }),
+    honest: z.object({ text: text("An honest, humble engineering answer"), feedback: text("VC disgusted by humility") }),
+  }),
+  exit: z.object({
+    headline: text("Acquisition headline naming a plausible acquirer and a price"),
+    subtext: text("Hilarious post-acquisition reality"),
+    multiple: text("Return multiple like 35x"),
+  }),
+});
+
+const PERSONAS: Record<VCPersonaId, string> = {
+  russ: "Russ Hanneman: loud billionaire bro. Three Commas, radio-on-internet, tequila, car doors that open upward, 'this is a billion-dollar idea' energy, hugely overconfident, blunt.",
+  gavin: "Gavin Belson: Hooli CEO. Pompous corporate visionary. Holistic, 'making the world a better place', spiritual gurus, animal and nature analogies, compression, ecosystem language, quietly petty and competitive.",
+  crypto: "Chad DePIN-DAO: crypto degen VC. DePIN, zero-knowledge rollups, tokenized GPU nodes, staking yield, FDV, gm/wagmi/ngmi, speaks in lowercase fragments and emoji-free slang.",
+  yc: "Garry Sequoia: startup-accelerator partner. Talk to users, default alive, 10-20% week-over-week, ship weekly, AI-native vertical workflows, calm and earnest, relentlessly practical.",
+};
+
+const SYSTEM = (persona: VCPersonaId) =>
+  `You write for Russ-O-Meter, a Silicon Valley parody app. Take a boring project idea and satirize it as a venture pitch. Voice: ${PERSONAS[persona]}
+Rules: stay specific to the user's idea (reuse its nouns), keep every field to one or two sentences, be deadpan and funny, never mention being an AI, and make each section distinct rather than repeating the same joke.`;
+
+function getModel() {
+  const apiKey = process.env["OPENROUTER_API_KEY"] || process.env["OPENAI_API_KEY"];
+  if (!apiKey) throw new Error("Wire declined: Missing OPENROUTER_API_KEY. Russ can't fund this without capital.");
+
+  const client = createOpenAI({
+    baseURL: process.env["OPENROUTER_BASE_URL"] || "https://openrouter.ai/api/v1",
+    apiKey,
+    headers: {
+      "HTTP-Referer": "https://russ-o-meter.akshatdhaundiyal.com",
+      "X-Title": "Russ-O-Meter",
+    },
+  });
+  return client.chat(process.env["OPENROUTER_MODEL"] || "openai/gpt-4o-mini");
 }
 
+// Grill swings as a share of the valuation, so they matter at $5M and at $5T.
+const BOOST = 0.08;
+const GAMBIT = 0.2;
+const PENALTY = -0.06;
+const MIN_VALUATION = 50_000_000;
+const MAX_VALUATION = 9_900_000_000_000;
+
 export const generatePitchAI = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => Input.parse(input))
-  .handler(async ({ data }) => {
-    const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!apiKey) throw new Error("Missing LOVABLE_API_KEY");
+  .validator((input: unknown) => Input.parse(input))
+  .handler(async ({ data }): Promise<FullPitchPayload & { valuation: number; valuationReasoning: string }> => {
+    const model = getModel();
 
-    const { createLovableAiGatewayRunIdFetch } = await import("./ai-gateway.server");
-    const runIdFetch = createLovableAiGatewayRunIdFetch();
-    const lovable = createOpenAI({
-      baseURL: "https://ai.gateway.lovable.dev/v1",
-      apiKey,
-      headers: {
-        "Lovable-API-Key": apiKey,
-        "X-Lovable-AIG-SDK": "vercel-ai-sdk",
-      },
-      fetch: runIdFetch.fetch,
+    const { object: r } = await generateObject({
+      model,
+      schema: PitchSchema,
+      system: SYSTEM(data.persona),
+      prompt: data.idea,
+      maxRetries: 2,
     });
 
-    const system = getSystemPrompt(data.persona || "russ");
+    const slides = [
+      ["The Problem", r.deck.problem],
+      ["The Paradigm", r.deck.paradigm],
+      ["Market TAM", r.deck.tam],
+      ["Unit Economics", r.deck.economics],
+      ["The Ask", r.deck.ask],
+    ] as const;
 
-    const result = streamText({
-      model: lovable.responses("openai/gpt-5.6-sol"),
-      system,
-      prompt: data.idea.trim() || "an app that reminds you to drink water",
-      providerOptions: {
-        openai: { reasoningEffort: "low", store: false },
-      },
-    });
-
-    const text = await result.text;
-    const match = text.match(/\{[\s\S]*\}/);
-    if (!match) throw new Error("Model returned no pitch");
-    const parsed = JSON.parse(match[0]) as { pitch?: string; tags?: string[] };
-    if (!parsed.pitch) throw new Error("Model returned no pitch");
+    const valuation = Math.round(Math.min(MAX_VALUATION, Math.max(MIN_VALUATION, r.valuation)));
+    const delta = (share: number) => Math.round((valuation * share) / 1_000_000) * 1_000_000;
 
     return {
-      pitch: parsed.pitch,
-      tags: (parsed.tags ?? []).slice(0, 4).filter(Boolean),
+      pitch: r.pitch,
+      tags: r.tags.slice(0, 4),
+      valuation,
+      valuationReasoning: r.valuationReasoning,
+      beforeAfter: r.beforeAfter,
+      pitchDeck: slides.map(([title, s], i) => ({ slide: i + 1, title, headline: s.headline, bullet: s.bullet })),
+      vcGrill: {
+        question: r.grill.question,
+        options: [
+          { ...r.grill.buzzword, valuationDelta: delta(BOOST) },
+          { ...r.grill.gambit, valuationDelta: delta(GAMBIT) },
+          { ...r.grill.honest, valuationDelta: delta(PENALTY) },
+        ],
+      },
+      exitFate: r.exit,
+    };
+  });
+
+const BattleInput = z.object({
+  p1Idea: z.string().trim().min(1).max(500),
+  p2Idea: z.string().trim().min(1).max(500),
+  persona: z.enum(["russ", "gavin", "crypto", "yc"]),
+});
+
+const player = z.object({
+  pitch: text("One overhyped pitch sentence for this idea, in the persona's voice, wrapped in quotes."),
+  valuation: z.number().describe("Absurd post-money valuation in whole US dollars: typically hundreds of millions to hundreds of billions, never below $100 million. The better idea gets the bigger number."),
+  roast: text("The VC's one-sentence roast or backhanded compliment aimed at this specific idea."),
+});
+
+const BattleSchema = z.object({
+  p1: player,
+  p2: player,
+  winner: z.enum(["player1", "player2"]).describe("Whichever idea the persona would fund; must also have the higher valuation."),
+  verdict: text("One funny sentence announcing the winner, in the persona's voice."),
+});
+
+export const generateBattleAI = createServerFn({ method: "POST" })
+  .validator((input: unknown) => BattleInput.parse(input))
+  .handler(async ({ data }): Promise<BattleResult> => {
+    const { object: r } = await generateObject({
+      model: getModel(),
+      schema: BattleSchema,
+      system: `${SYSTEM(data.persona)}
+Two founders pitch head to head. Judge both, fund exactly one, and make the two ideas sound different from each other.`,
+      prompt: `Player 1 idea: ${data.p1Idea}
+Player 2 idea: ${data.p2Idea}`,
+      maxRetries: 2,
+    });
+
+    const clamp = (v: number) => Math.round(Math.min(MAX_VALUATION, Math.max(MIN_VALUATION, v)));
+    const winner = r.winner === "player1" ? 1 : 2;
+    // The winner always gets the bigger number, whatever order the model gave them in.
+    const hi = Math.max(clamp(r.p1.valuation), clamp(r.p2.valuation));
+    const lo = Math.min(clamp(r.p1.valuation), clamp(r.p2.valuation), hi - 1);
+    const v1 = winner === 1 ? hi : lo;
+    const v2 = winner === 2 ? hi : lo;
+
+    return {
+      winner,
+      verdict: r.verdict,
+      p1: { name: "Player 1", idea: data.p1Idea, pitch: r.p1.pitch, valuation: v1, roast: r.p1.roast },
+      p2: { name: "Player 2", idea: data.p2Idea, pitch: r.p2.pitch, valuation: v2, roast: r.p2.roast },
     };
   });

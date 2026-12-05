@@ -7,10 +7,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -37,9 +36,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -78,16 +74,36 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Russ-O-Meter — Turn BS Into Billions" },
-      { name: "description", content: "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation." },
+      {
+        name: "description",
+        content:
+          "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation.",
+      },
       { name: "author", content: "Russ-O-Meter" },
       { property: "og:title", content: "Russ-O-Meter — Turn BS Into Billions" },
-      { property: "og:description", content: "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation." },
+      {
+        property: "og:description",
+        content:
+          "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Russ-O-Meter — Turn BS Into Billions" },
-      { name: "twitter:description", content: "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66114343-beab-435e-823f-5b86789ddd4f/id-preview-0b336090--1479bbc4-c66f-48f9-a6c5-8ea918a00145.lovable.app-1785924996286.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66114343-beab-435e-823f-5b86789ddd4f/id-preview-0b336090--1479bbc4-c66f-48f9-a6c5-8ea918a00145.lovable.app-1785924996286.png" },
+      {
+        name: "twitter:description",
+        content:
+          "Feed in your boring side-project and watch the Russ-O-Meter inflate it into a three-comma VC valuation.",
+      },
+      {
+        property: "og:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66114343-beab-435e-823f-5b86789ddd4f/id-preview-0b336090--1479bbc4-c66f-48f9-a6c5-8ea918a00145.lovable.app-1785924996286.png",
+      },
+      {
+        name: "twitter:image",
+        content:
+          "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/66114343-beab-435e-823f-5b86789ddd4f/id-preview-0b336090--1479bbc4-c66f-48f9-a6c5-8ea918a00145.lovable.app-1785924996286.png",
+      },
     ],
     links: [
       {
@@ -98,7 +114,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Sora:wght@400;700;800&family=Space+Grotesk:wght@400;700&family=Plus+Jakarta+Sans:wght@400;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@600;700&family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;700;800&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500;700&display=swap",
       },
       {
         rel: "stylesheet",

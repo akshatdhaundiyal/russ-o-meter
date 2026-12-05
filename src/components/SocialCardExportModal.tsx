@@ -106,7 +106,7 @@ export function SocialCardExportModal({
     // Watermark
     ctx.font = "16px Space Grotesk, sans-serif";
     ctx.fillStyle = "#909096";
-    ctx.fillText("russ-o-meter.lovable.app", 930, 540);
+    ctx.fillText("russ-o-meter.akshatdhaundiyal.com", 870, 540);
 
     const url = canvas.toDataURL("image/png");
     setDataUrl(url);
@@ -128,9 +128,7 @@ export function SocialCardExportModal({
     try {
       const res = await fetch(dataUrl);
       const blob = await res.blob();
-      await navigator.clipboard.write([
-        new ClipboardItem({ "image/png": blob }),
-      ]);
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
       toast.success("Image copied to clipboard! Paste it anywhere.");
     } catch {
       // Fallback copy url
@@ -158,7 +156,7 @@ export function SocialCardExportModal({
       const tweetText = `My startup valuation just hit $${valuation.toLocaleString()} on the Russ-O-Meter. ${pitch}`;
       window.open(
         `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`,
-        "_blank"
+        "_blank",
       );
     }
   };

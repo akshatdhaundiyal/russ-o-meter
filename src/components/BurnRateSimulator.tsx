@@ -11,7 +11,8 @@ const DEFAULT_EXPENSES: BurnExpense[] = [
     category: "compute",
     monthlyCost: 350_000,
     active: true,
-    flavorText: "Nobody knows what model they are training, but Jensen Huang sent a thank you card.",
+    flavorText:
+      "Nobody knows what model they are training, but Jensen Huang sent a thank you card.",
   },
   {
     id: "kombucha",
@@ -61,14 +62,10 @@ export function BurnRateSimulator() {
 
   const toggleExpense = (id: string) => {
     sound.playPop();
-    setExpenses((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, active: !e.active } : e))
-    );
+    setExpenses((prev) => prev.map((e) => (e.id === id ? { ...e, active: !e.active } : e)));
   };
 
-  const monthlyBurn = expenses
-    .filter((e) => e.active)
-    .reduce((sum, e) => sum + e.monthlyCost, 0);
+  const monthlyBurn = expenses.filter((e) => e.active).reduce((sum, e) => sum + e.monthlyCost, 0);
 
   const runwayMonths = monthlyBurn > 0 ? (bankBalance / monthlyBurn).toFixed(1) : "Infinite";
 
@@ -82,9 +79,13 @@ export function BurnRateSimulator() {
   const emergencyLayoff = () => {
     sound.playBuzzer();
     setExpenses((prev) =>
-      prev.map((e) => (e.category === "perks" || e.category === "swag" ? { ...e, active: false } : e))
+      prev.map((e) =>
+        e.category === "perks" || e.category === "swag" ? { ...e, active: false } : e,
+      ),
     );
-    toast.warning("Laid off non-AI staff and cut kombucha. TechCrunch called you 'Lean & Visionary'.");
+    toast.warning(
+      "Laid off non-AI staff and cut kombucha. TechCrunch called you 'Lean & Visionary'.",
+    );
   };
 
   const emergencyBridge = () => {
@@ -108,7 +109,7 @@ export function BurnRateSimulator() {
       </div>
 
       {/* Runway Status Hero */}
-      <div className="glass-panel relative overflow-hidden rounded-3xl p-6 shadow-[0_0_40px_rgba(255,225,109,0.15)] md:p-8">
+      <div className="glass-panel relative overflow-hidden rounded-3xl p-6 md:p-8">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
           <div className="text-center sm:text-left">
             <span className="label-caps text-[11px] text-muted-foreground">Bank Reserves</span>
@@ -131,7 +132,8 @@ export function BurnRateSimulator() {
                 isLowRunway ? "text-destructive animate-pulse" : "text-gradient-gold"
               }`}
             >
-              {runwayMonths} {typeof runwayMonths === "string" && runwayMonths !== "Infinite" ? "Months" : ""}
+              {runwayMonths}{" "}
+              {typeof runwayMonths === "string" && runwayMonths !== "Infinite" ? "Months" : ""}
             </div>
           </div>
         </div>
@@ -146,7 +148,12 @@ export function BurnRateSimulator() {
               style={{
                 width: `${Math.min(
                   100,
-                  Math.max(5, (typeof runwayMonths === "string" && runwayMonths !== "Infinite" ? parseFloat(runwayMonths) / 24 : 1) * 100)
+                  Math.max(
+                    5,
+                    (typeof runwayMonths === "string" && runwayMonths !== "Infinite"
+                      ? parseFloat(runwayMonths) / 24
+                      : 1) * 100,
+                  ),
                 )}%`,
               }}
             />
@@ -214,7 +221,9 @@ export function BurnRateSimulator() {
                 </div>
                 <div>
                   <h4 className="text-xs font-bold text-foreground md:text-sm">{expense.name}</h4>
-                  <p className="mt-0.5 text-[11px] italic text-muted-foreground">{expense.flavorText}</p>
+                  <p className="mt-0.5 text-[11px] italic text-muted-foreground">
+                    {expense.flavorText}
+                  </p>
                 </div>
               </div>
 

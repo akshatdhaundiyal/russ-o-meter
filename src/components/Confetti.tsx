@@ -86,9 +86,6 @@ export function Confetti({ burst }: { burst: number }) {
   }, [burst]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="pointer-events-none fixed inset-0 z-[9999] h-full w-full"
-    />
+    <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-[9999] h-full w-full" />
   );
 }

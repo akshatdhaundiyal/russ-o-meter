@@ -18,14 +18,20 @@
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
+/*
+ * Persona-themed worlds.
+ * <html data-persona="..."> swaps every token below. Default (no attribute) = Russ.
+ * Token naming is legacy: `gold` = primary accent, `cyan` = secondary accent,
+ * `abyss` = page background. Components never hardcode colors.
+ */
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-sm);
+  --radius-lg: var(--r-md);
+  --radius-xl: var(--r-md);
+  --radius-2xl: var(--r-lg);
+  --radius-3xl: var(--r-xl);
+  --radius-4xl: var(--r-xl);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -46,67 +52,202 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 :root {
-  --radius: 0.75rem;
-  /* Veblen-tech dark palette */
-  --background: oklch(0.16 0.02 260);
-  --foreground: oklch(0.92 0.004 285);
-  --card: oklch(0.19 0.02 260);
-  --card-foreground: oklch(0.92 0.004 285);
-  --popover: oklch(0.19 0.02 260);
-  --popover-foreground: oklch(0.92 0.004 285);
-  --primary: oklch(0.9 0.16 100);
-  --primary-foreground: oklch(0.3 0.08 95);
-  --secondary: oklch(0.26 0.02 260);
-  --secondary-foreground: oklch(0.92 0.004 285);
-  --muted: oklch(0.26 0.02 260);
-  --muted-foreground: oklch(0.72 0.01 270);
-  --accent: oklch(0.82 0.14 199);
-  --accent-foreground: oklch(0.3 0.06 200);
+  /* ===== RUSS — Tres Comas: black, tequila gold, McLaren red, flat stickers ===== */
+  --abyss: #0c0a07;
+  --gold: #ffcc1a;
+  --gold-dim: #b88f00;
+  --cyan: #ff4a2e;
+  --cyan-bright: #ff8a73;
+  --on-gold: #1a1300;
+  --on-cyan: #1d0500;
+  --surface-high: #231d14;
+  --surface-low: #15110b;
+  --outline: #8d8672;
+  --outline-variant: #4a4231;
+  --foreground: #f6efdc;
+  --muted-foreground: #b3aa92;
+
+  --panel: #15110b;
+  --panel-inner: #0c0a07;
+  --panel-border: 2px solid #ffcc1a;
+  --panel-shadow: 6px 6px 0 0 #6e5600;
+  --panel-blur: none;
+  --btn-shadow-1: 4px 4px 0 0 #6e5600;
+  --btn-shadow-1-hover: 6px 6px 0 0 #6e5600;
+  --btn-shadow-2: 4px 4px 0 0 #7a1d0e;
+  --btn-shadow-2-hover: 6px 6px 0 0 #7a1d0e;
+  --title-color: #ffcc1a;
+  --page-bg:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 7px),
+    radial-gradient(ellipse at 50% -10%, rgba(255, 204, 26, 0.12), transparent 60%), #0c0a07;
+  --top-bar: repeating-linear-gradient(90deg, #ffcc1a 0 28px, #0c0a07 28px 56px);
+  --top-bar-h: 8px;
+
+  --f-display: "Anton", "Impact", sans-serif;
+  --f-body: "Barlow", system-ui, sans-serif;
+  --f-caps: "Barlow Condensed", "Barlow", sans-serif;
+  --caps-spacing: 0.14em;
+
+  --r-sm: 2px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 8px;
+  --radius: 4px;
+}
+
+html[data-persona="gavin"] {
+  /* ===== GAVIN — Hooli: corporate sky blue, gloss, soft everything ===== */
+  --abyss: #071a3d;
+  --gold: #eaf4ff;
+  --gold-dim: #9cc4f2;
+  --cyan: #4aa8ff;
+  --cyan-bright: #9ccfff;
+  --on-gold: #06224a;
+  --on-cyan: #031a38;
+  --surface-high: rgba(255, 255, 255, 0.12);
+  --surface-low: rgba(255, 255, 255, 0.06);
+  --outline: #8fb2dd;
+  --outline-variant: #3a5f94;
+  --foreground: #f2f8ff;
+  --muted-foreground: #aac6e8;
+
+  --panel: linear-gradient(180deg, rgba(140, 195, 255, 0.28) 0%, rgba(30, 90, 190, 0.22) 100%), #0a2352;
+  --panel-inner: rgba(4, 20, 50, 0.45);
+  --panel-border: 1px solid rgba(255, 255, 255, 0.3);
+  --panel-shadow: 0 24px 50px -24px rgba(0, 20, 70, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  --panel-blur: none;
+  --btn-shadow-1: 0 10px 26px -8px rgba(234, 244, 255, 0.55);
+  --btn-shadow-1-hover: 0 14px 32px -8px rgba(234, 244, 255, 0.75);
+  --btn-shadow-2: 0 10px 26px -8px rgba(74, 168, 255, 0.7);
+  --btn-shadow-2-hover: 0 14px 32px -8px rgba(74, 168, 255, 0.9);
+  --title-color: #ffffff;
+  --page-bg:
+    radial-gradient(ellipse at 50% -10%, rgba(120, 190, 255, 0.45), transparent 60%),
+    linear-gradient(180deg, #0b2a5e 0%, #071a3d 60%, #04102a 100%);
+  --top-bar: transparent;
+  --top-bar-h: 0px;
+
+  --f-display: "Outfit", system-ui, sans-serif;
+  --f-body: "Outfit", system-ui, sans-serif;
+  --f-caps: "Outfit", system-ui, sans-serif;
+  --caps-spacing: 0.08em;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 30px;
+  --radius: 16px;
+}
+
+html[data-persona="crypto"] {
+  /* ===== CHAD — DePIN-DAO: terminal green + hot magenta, grid, scanlines ===== */
+  --abyss: #04070a;
+  --gold: #39ff88;
+  --gold-dim: #16a653;
+  --cyan: #ff2bd6;
+  --cyan-bright: #ff8ae8;
+  --on-gold: #00200c;
+  --on-cyan: #24001e;
+  --surface-high: #0d1a14;
+  --surface-low: #070d0a;
+  --outline: #5f8f76;
+  --outline-variant: #1f4a35;
+  --foreground: #d6ffe6;
+  --muted-foreground: #7fb998;
+
+  --panel: #050b08;
+  --panel-inner: #020504;
+  --panel-border: 1px solid rgba(57, 255, 136, 0.55);
+  --panel-shadow: 0 0 0 1px rgba(57, 255, 136, 0.12), 0 0 28px -6px rgba(57, 255, 136, 0.35);
+  --panel-blur: none;
+  --btn-shadow-1: 0 0 18px rgba(57, 255, 136, 0.45);
+  --btn-shadow-1-hover: 0 0 30px rgba(57, 255, 136, 0.75);
+  --btn-shadow-2: 0 0 18px rgba(255, 43, 214, 0.45);
+  --btn-shadow-2-hover: 0 0 30px rgba(255, 43, 214, 0.75);
+  --title-color: #39ff88;
+  --page-bg:
+    linear-gradient(rgba(57, 255, 136, 0.06) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(57, 255, 136, 0.06) 1px, transparent 1px) 0 0 / 40px 40px, #04070a;
+  --top-bar: linear-gradient(90deg, #39ff88, #ff2bd6);
+  --top-bar-h: 3px;
+
+  --f-display: "JetBrains Mono", ui-monospace, monospace;
+  --f-body: "JetBrains Mono", ui-monospace, monospace;
+  --f-caps: "JetBrains Mono", ui-monospace, monospace;
+  --caps-spacing: 0.06em;
+
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 0px;
+  --r-xl: 0px;
+  --radius: 0px;
+}
+
+html[data-persona="yc"] {
+  /* ===== GARRY — Orange Circle: Hacker News dense, orange rule, plain ===== */
+  --abyss: #16120d;
+  --gold: #ff6600;
+  --gold-dim: #b34700;
+  --cyan: #f4ead2;
+  --cyan-bright: #ffffff;
+  --on-gold: #1f0b00;
+  --on-cyan: #1f1a0c;
+  --surface-high: #26201a;
+  --surface-low: #1d1812;
+  --outline: #8f8571;
+  --outline-variant: #4a4135;
+  --foreground: #f4ead2;
+  --muted-foreground: #b5a98f;
+
+  --panel: #1d1812;
+  --panel-inner: #16120d;
+  --panel-border: 1px solid #3a3226;
+  --panel-shadow: none;
+  --panel-blur: none;
+  --btn-shadow-1: none;
+  --btn-shadow-1-hover: none;
+  --btn-shadow-2: none;
+  --btn-shadow-2-hover: none;
+  --title-color: #ff6600;
+  --page-bg: #16120d;
+  --top-bar: #ff6600;
+  --top-bar-h: 34px;
+
+  --f-display: "IBM Plex Sans", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-caps: "IBM Plex Mono", ui-monospace, monospace;
+  --caps-spacing: 0.04em;
+
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 3px;
+  --r-xl: 3px;
+  --radius: 2px;
+}
+
+/* shadcn semantic tokens follow the persona */
+:root,
+html[data-persona] {
+  --background: var(--abyss);
+  --card: var(--panel-inner);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-low);
+  --popover-foreground: var(--foreground);
+  --primary: var(--gold);
+  --primary-foreground: var(--on-gold);
+  --secondary: var(--surface-high);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-high);
+  --accent: var(--cyan);
+  --accent-foreground: var(--on-cyan);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.92 0.004 285 / 10%);
-  --input: oklch(0.92 0.004 285 / 15%);
-  --ring: oklch(0.82 0.14 199);
-  /* Brand raw values */
-  --gold: #ffe16d;
-  --gold-dim: #e9c400;
-  --cyan: #00dce6;
-  --cyan-bright: #6ff6ff;
-  --on-gold: #3a3000;
-  --on-cyan: #002022;
-  --abyss: #0b0f17;
-  --surface-high: #2a2a2a;
-  --outline: #909096;
-  --outline-variant: #45474b;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --border: rgb(255 255 255 / 12%);
+  --input: rgb(255 255 255 / 16%);
+  --ring: var(--cyan);
 }
 
 @theme {
@@ -118,46 +259,12 @@
   --color-on-cyan: var(--on-cyan);
   --color-abyss: var(--abyss);
   --color-surface-high: var(--surface-high);
+  --color-surface-low: var(--surface-low);
   --color-outline: var(--outline);
   --color-outline-variant: var(--outline-variant);
-  --font-display: "Sora", sans-serif;
-  --font-caps: "Space Grotesk", sans-serif;
-  --font-body: "Plus Jakarta Sans", sans-serif;
-}
-
-.dark {
-  --background: oklch(0.129 0.042 264.695);
-  --foreground: oklch(0.984 0.003 247.858);
-  --card: oklch(0.208 0.042 265.755);
-  --card-foreground: oklch(0.984 0.003 247.858);
-  --popover: oklch(0.208 0.042 265.755);
-  --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.929 0.013 255.508);
-  --primary-foreground: oklch(0.208 0.042 265.755);
-  --secondary: oklch(0.279 0.041 260.031);
-  --secondary-foreground: oklch(0.984 0.003 247.858);
-  --muted: oklch(0.279 0.041 260.031);
-  --muted-foreground: oklch(0.704 0.04 256.788);
-  --accent: oklch(0.279 0.041 260.031);
-  --accent-foreground: oklch(0.984 0.003 247.858);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.551 0.027 264.364);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.208 0.042 265.755);
-  --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.279 0.041 260.031);
-  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --font-display: var(--f-display);
+  --font-caps: var(--f-caps);
+  --font-body: var(--f-body);
 }
 
 @layer base {
@@ -166,54 +273,81 @@
   }
 
   body {
-    background-color: var(--abyss);
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(0, 220, 230, 0.13) 0%, transparent 55%),
-      radial-gradient(circle at 50% 100%, rgba(255, 225, 109, 0.09) 0%, transparent 55%);
+    background: var(--page-bg);
     background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-body);
     min-height: 100vh;
   }
+
+  /* persona rule across the top: hazard stripe / HN orange bar / neon line */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: var(--top-bar-h);
+    background: var(--top-bar);
+    z-index: 60;
+    pointer-events: none;
+  }
+
+  /* Chad only: CRT scanlines */
+  html[data-persona="crypto"] body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+    background: repeating-linear-gradient(rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+    opacity: 0.5;
+  }
 }
 
 @utility glass-panel {
-  background: rgba(11, 15, 23, 0.6);
-  backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-top-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  background: var(--panel);
+  border: var(--panel-border);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: var(--panel-blur);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
 }
 
 @utility glow-gold {
-  box-shadow: 0 0 30px rgba(255, 225, 109, 0.2);
+  box-shadow: var(--btn-shadow-1);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
   &:hover {
-    box-shadow: 0 0 40px rgba(255, 225, 109, 0.4);
+    box-shadow: var(--btn-shadow-1-hover);
+    transform: translate(-1px, -1px);
   }
 }
 
 @utility glow-blue {
-  box-shadow: 0 0 30px rgba(0, 220, 230, 0.2);
+  box-shadow: var(--btn-shadow-2);
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
   &:hover {
-    box-shadow: 0 0 40px rgba(0, 220, 230, 0.4);
+    box-shadow: var(--btn-shadow-2-hover);
+    transform: translate(-1px, -1px);
   }
 }
 
 @utility text-gradient-gold {
-  background: linear-gradient(135deg, #fff9ef 0%, #ffe16d 50%, #e9c400 100%);
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--title-color);
 }
 
 @utility veblen-input {
-  background: rgba(11, 15, 23, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--panel-inner);
+  border: var(--panel-border);
   color: var(--color-foreground);
-  transition: all 0.3s ease;
+  transition: border-color 0.2s;
   &:focus {
     border-color: var(--cyan);
-    box-shadow: 0 0 20px rgba(0, 220, 230, 0.3);
-    outline: none;
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
   }
 }
 
@@ -221,7 +355,28 @@
   font-family: var(--font-caps);
   font-size: 12px;
   line-height: 16px;
-  letter-spacing: 0.1em;
+  letter-spacing: var(--caps-spacing);
   font-weight: 700;
   text-transform: uppercase;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
 }

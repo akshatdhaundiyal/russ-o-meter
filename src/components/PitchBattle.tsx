@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { Icon } from "./Icon";
-import { BORING_IDEAS, generateBattleRoast, generatePitch, VC_PERSONAS } from "@/lib/pitch";
-import { VCPersonaId } from "@/lib/types";
+import { BORING_IDEAS, VC_PERSONAS } from "@/lib/pitch";
+import { generateBattleAI } from "@/lib/pitch.functions";
+import { BattleResult, VCPersonaId } from "@/lib/types";
 import { sound } from "@/lib/audio";
 import { Confetti } from "./Confetti";
 
@@ -10,26 +13,29 @@ interface PitchBattleProps {
 }
 
 export function PitchBattle({ activePersonaId }: PitchBattleProps) {
-  const [step, setStep] = useState<"p1_input" | "pass_device" | "p2_input" | "battling" | "result">("p1_input");
+  const [step, setStep] = useState<"p1_input" | "pass_device" | "p2_input" | "battling" | "result">(
+    "p1_input",
+  );
   const [p1Idea, setP1Idea] = useState("");
   const [p2Idea, setP2Idea] = useState("");
   const [burst, setBurst] = useState(0);
-  const [battleResult, setBattleResult] = useState<ReturnType<typeof generateBattleRoast> | null>(null);
-  const [p1Pitch, setP1Pitch] = useState<ReturnType<typeof generatePitch> | null>(null);
-  const [p2Pitch, setP2Pitch] = useState<ReturnType<typeof generatePitch> | null>(null);
+  const [battleResult, setBattleResult] = useState<BattleResult | null>(null);
+  const judge = useServerFn(generateBattleAI);
 
   const fallbackPersona = VC_PERSONAS[0]!;
   const persona = VC_PERSONAS.find((p) => p.id === activePersonaId) ?? fallbackPersona;
 
   const rollP1 = () => {
     sound.playPop();
-    const random = BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
+    const random =
+      BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
     setP1Idea(random);
   };
 
   const rollP2 = () => {
     sound.playPop();
-    const random = BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
+    const random =
+      BORING_IDEAS[Math.floor(Math.random() * BORING_IDEAS.length)] ?? BORING_IDEAS[0]!;
     setP2Idea(random);
   };
 
@@ -44,23 +50,21 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
     setStep("p2_input");
   };
 
-  const runBattle = () => {
+  const runBattle = async () => {
     if (!p2Idea.trim()) return;
     sound.playRocketLaunch();
     setStep("battling");
 
-    setTimeout(() => {
-      const p1Generated = generatePitch(p1Idea, activePersonaId);
-      const p2Generated = generatePitch(p2Idea, activePersonaId);
-      const roastResult = generateBattleRoast(p1Idea, p2Idea, activePersonaId);
-
-      setP1Pitch(p1Generated);
-      setP2Pitch(p2Generated);
-      setBattleResult(roastResult);
+    try {
+      setBattleResult(await judge({ data: { p1Idea, p2Idea, persona: activePersonaId } }));
       setStep("result");
       setBurst((b) => b + 1);
       sound.playCelebrationFanfare();
-    }, 1800);
+    } catch (err) {
+      sound.playBuzzer();
+      toast.error(`Battle error: ${err instanceof Error ? err.message : "The judges walked out."}`);
+      setStep("p2_input");
+    }
   };
 
   const resetBattle = () => {
@@ -81,7 +85,8 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
           2-Player Pitch Battle
         </h2>
         <p className="mx-auto mt-2 max-w-xl text-xs text-muted-foreground md:text-sm">
-          Pass your phone to a friend. Pitch your boring ideas head-to-head and see who gets funded or roasted by {persona.name}.
+          Pass your phone to a friend. Pitch your boring ideas head-to-head and see who gets funded
+          or roasted by {persona.name}.
         </p>
       </div>
 
@@ -116,7 +121,7 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
           <button
             onClick={submitP1}
             disabled={!p1Idea.trim()}
-            className="glow-blue label-caps mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cyan py-4 text-xs font-bold text-on-cyan disabled:opacity-50"
+            className="glow-blue label-caps mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-cyan py-4 text-xs font-bold text-on-cyan disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0"
           >
             Lock in Pitch 1 & Pass Phone
             <Icon name="arrow_forward" />
@@ -178,7 +183,7 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
           <button
             onClick={runBattle}
             disabled={!p2Idea.trim()}
-            className="glow-gold label-caps mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-4 text-xs font-bold text-on-gold disabled:opacity-50"
+            className="glow-gold label-caps mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gold py-4 text-xs font-bold text-on-gold disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none disabled:hover:translate-x-0 disabled:hover:translate-y-0"
           >
             Commence Head-to-Head Pitch Battle! 🥊
           </button>
@@ -202,17 +207,17 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
       )}
 
       {/* Step 4: Battle Result */}
-      {step === "result" && battleResult && p1Pitch && p2Pitch && (
+      {step === "result" && battleResult && (
         <div className="space-y-6">
           {/* Winner Banner */}
-          <div className="glass-panel border-2 border-gold p-6 text-center shadow-[0_0_50px_rgba(255,225,109,0.3)] md:p-8 rounded-3xl">
-            <span className="label-caps text-xs text-gold">Judged by {persona.name} ({persona.badge})</span>
+          <div className="glass-panel border-2 border-gold p-6 text-center md:p-8 rounded-3xl">
+            <span className="label-caps text-xs text-gold">
+              Judged by {persona.name} ({persona.badge})
+            </span>
             <h3 className="font-display text-2xl font-black text-gradient-gold md:text-4xl mt-2">
               🏆 PLAYER {battleResult.winner} TAKES THE UNICORN ROUND!
             </h3>
-            <p className="mt-3 text-xs italic text-cyan md:text-sm">
-              "{battleResult.verdict}"
-            </p>
+            <p className="mt-3 text-xs italic text-cyan md:text-sm">"{battleResult.verdict}"</p>
           </div>
 
           {/* Side-by-Side Comparison */}
@@ -220,38 +225,42 @@ export function PitchBattle({ activePersonaId }: PitchBattleProps) {
             {/* Player 1 Card */}
             <div
               className={`glass-panel rounded-2xl p-6 ${
-                battleResult.winner === 1 ? "border-2 border-cyan shadow-[0_0_30px_rgba(0,220,230,0.2)]" : "opacity-75"
+                battleResult.winner === 1
+                  ? "border-2 border-cyan"
+                  : "opacity-75"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className="label-caps text-xs font-bold text-cyan">Player 1</span>
                 <span className="font-display text-base font-extrabold text-cyan">
-                  ${battleResult.p1Valuation.toLocaleString()}
+                  ${battleResult.p1.valuation?.toLocaleString()}
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">"{p1Idea}"</p>
-              <p className="my-3 text-xs italic leading-relaxed text-foreground">{p1Pitch.pitch}</p>
+              <p className="my-3 text-xs italic leading-relaxed text-foreground">{battleResult.p1.pitch}</p>
               <div className="rounded-xl bg-destructive/10 p-3 text-[11px] text-destructive">
-                <strong>VC Roast:</strong> "{battleResult.roast1}"
+                <strong>VC Roast:</strong> "{battleResult.p1.roast}"
               </div>
             </div>
 
             {/* Player 2 Card */}
             <div
               className={`glass-panel rounded-2xl p-6 ${
-                battleResult.winner === 2 ? "border-2 border-gold shadow-[0_0_30px_rgba(255,225,109,0.2)]" : "opacity-75"
+                battleResult.winner === 2
+                  ? "border-2 border-gold"
+                  : "opacity-75"
               }`}
             >
               <div className="flex items-center justify-between">
                 <span className="label-caps text-xs font-bold text-gold">Player 2</span>
                 <span className="font-display text-base font-extrabold text-gold">
-                  ${battleResult.p2Valuation.toLocaleString()}
+                  ${battleResult.p2.valuation?.toLocaleString()}
                 </span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">"{p2Idea}"</p>
-              <p className="my-3 text-xs italic leading-relaxed text-foreground">{p2Pitch.pitch}</p>
+              <p className="my-3 text-xs italic leading-relaxed text-foreground">{battleResult.p2.pitch}</p>
               <div className="rounded-xl bg-destructive/10 p-3 text-[11px] text-destructive">
-                <strong>VC Roast:</strong> "{battleResult.roast2}"
+                <strong>VC Roast:</strong> "{battleResult.p2.roast}"
               </div>
             </div>
           </div>

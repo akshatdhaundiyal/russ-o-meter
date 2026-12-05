@@ -29,11 +29,11 @@ export function SideNav({
   const currentPersona = VC_PERSONAS.find((p) => p.id === activePersonaId) ?? VC_PERSONAS[0]!;
 
   return (
-    <nav className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col space-y-6 border-r border-white/5 bg-black/40 py-6 shadow-[10px_0_30px_rgba(0,0,0,0.5)] backdrop-blur-2xl md:flex">
+    <nav className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col space-y-6 border-r-2 border-gold/60 bg-abyss/90 py-6  md:flex">
       <div className="flex flex-col items-center border-b border-white/5 px-6 pb-4 pt-6 text-center">
         <img
           alt={currentPersona.name}
-          className="mb-3 h-20 w-20 rounded-full border-2 border-gold object-cover shadow-[0_0_20px_rgba(255,225,109,0.3)]"
+          className="mb-3 h-20 w-20 rounded-full border-2 border-gold object-cover"
           src={currentPersona.avatar}
           loading="lazy"
         />
@@ -53,7 +53,7 @@ export function SideNav({
               }}
               className={`flex w-full items-center rounded-xl px-4 py-3 text-left transition-all duration-200 ${
                 isActive
-                  ? "border-r-4 border-cyan bg-cyan/10 font-bold text-cyan shadow-sm"
+                  ? "border-l-4 border-cyan bg-cyan/15 font-bold text-cyan"
                   : "text-muted-foreground hover:bg-surface-high hover:text-foreground"
               }`}
             >

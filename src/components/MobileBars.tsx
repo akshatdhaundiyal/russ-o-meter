@@ -16,9 +16,9 @@ export function MobileTopBar({
   onOpenSettings,
 }: MobileTopBarProps) {
   return (
-    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b border-white/10 bg-abyss/80 px-4 shadow-[0_0_30px_rgba(0,220,230,0.15)] backdrop-blur-xl md:hidden">
+    <header className="sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b border-white/10 bg-abyss/80 px-4  md:hidden">
       <div className="flex items-center gap-2">
-        <h1 className="font-display text-lg font-extrabold text-gold drop-shadow-[0_0_10px_rgba(255,225,109,0.5)]">
+        <h1 className="font-display text-lg font-extrabold text-gold">
           Russ-O-Meter
         </h1>
         <span className="label-caps rounded-full bg-gold/15 px-2 py-0.5 text-[9px] font-bold text-gold">
@@ -75,7 +75,7 @@ interface BottomNavProps {
 
 export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
   return (
-    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-between gap-1 border-t border-white/20 bg-surface-high/70 px-2 py-2 shadow-[0_-10px_40px_rgba(255,225,109,0.1)] backdrop-blur-xl md:hidden">
+    <nav className="fixed bottom-0 left-0 z-50 flex w-full items-center justify-between gap-1 border-t border-white/20 bg-surface-high/70 px-2 py-2  md:hidden">
       {TABS.map((tab) => {
         const isActive = activeTab === tab.id;
         return (
@@ -87,7 +87,7 @@ export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
             }}
             className={`flex flex-1 flex-col items-center justify-center rounded-xl py-1.5 transition-all duration-200 ${
               isActive
-                ? "bg-gold/20 text-gold shadow-[0_0_15px_rgba(255,225,109,0.2)] scale-105"
+                ? "bg-gold/20 text-gold scale-105"
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
